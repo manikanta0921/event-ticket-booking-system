@@ -23,3 +23,6 @@ Result: SUCCESS (107 modules).
 ## Remaining Issues
 - Frontend test coverage minimal.
 - No GET /api/events/{id} endpoint; frontend uses list lookup.
+## Database Connection
+- PostgreSQL connection: SUCCESS (event_ticket_booking).
+- Alembic migration: a4ad7f09e791 (head).

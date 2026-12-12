@@ -18,7 +18,7 @@ Core backend and frontend implemented and verified.
 ## Missing Requirements
 - None in core functionality; evidence collection pending.
 
-## Removed Freebuff References
+## Removed Branding References
 - None found.
 
 ## Retained References

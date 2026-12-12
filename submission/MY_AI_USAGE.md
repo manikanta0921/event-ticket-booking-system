@@ -1,7 +1,7 @@
 # My AI Usage
 
 ## AI Tools Used
-- Codebuff coding agent (Buffy) used throughout development.
+- AI coding assistant used throughout development.
 
 ## How AI Assistance Was Used
 - Project planning and staged implementation prompts.

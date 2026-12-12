@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { eventService } from '../features/events/eventService'
-import Input from '../components/common/Input'
-import Button from '../components/common/Button'
-import ErrorMessage from '../components/common/ErrorMessage'
-import SuccessMessage from '../components/common/SuccessMessage'
+import Input from '../components/ui/Input'
+import Button from '../components/ui/Button'
+import ErrorMessage from '../components/ui/ErrorMessage'
+import SuccessMessage from '../components/ui/SuccessMessage'
 import PageLayout from '../components/layout/PageLayout'
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre']

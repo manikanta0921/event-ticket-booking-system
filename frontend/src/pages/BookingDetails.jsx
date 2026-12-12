@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { bookingService } from '../features/bookings/bookingService'
 import { useAuth } from '../context/AuthContext'
-import Spinner from '../components/common/Spinner'
-import ErrorMessage from '../components/common/ErrorMessage'
-import Button from '../components/common/Button'
+
 import PageLayout from '../components/layout/PageLayout'
+import Button from '../components/ui/Button'
+import ErrorMessage from '../components/ui/ErrorMessage'
+import Spinner from '../components/ui/Spinner'
+import BookingStatusBadge from '../components/dashboard/BookingStatusBadge'
+import CancelBookingModal from '../components/dashboard/CancelBookingModal'
 
 export default function BookingDetails() {
   const { id } = useParams()
@@ -15,6 +18,7 @@ export default function BookingDetails() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [cancelling, setCancelling] = useState(false)
+  const [cancelOpen, setCancelOpen] = useState(false)
 
   const load = async () => {
     setLoading(true)
@@ -36,46 +40,102 @@ export default function BookingDetails() {
   }, [id, isAuthenticated])
 
   const handleCancel = async () => {
-    if (!window.confirm('Cancel this booking?')) return
     setCancelling(true)
     try {
       const updated = await bookingService.cancel(id)
       setBooking(updated)
+      setCancelOpen(false)
     } catch (err) {
       setError(err?.response?.data?.detail || 'Cancellation failed')
+      setCancelOpen(false)
     } finally {
       setCancelling(false)
     }
   }
 
-  if (!isAuthenticated) return <PageLayout><p>Please login.</p></PageLayout>
-  if (loading) return <PageLayout><Spinner /></PageLayout>
-  if (error) return <PageLayout><ErrorMessage message={error} /></PageLayout>
-  if (!booking) return <PageLayout><ErrorMessage message="Booking not found" /></PageLayout>
+  if (!isAuthenticated) {
+    return (
+      <PageLayout>
+        <EmptyStateWrapper />
+      </PageLayout>
+    )
+  }
+  if (loading) {
+    return (
+      <PageLayout>
+        <div className="py-12"><Spinner size="lg" /></div>
+      </PageLayout>
+    )
+  }
+  if (error) {
+    return (
+      <PageLayout>
+        <div className="py-8"><ErrorMessage message={error} /></div>
+      </PageLayout>
+    )
+  }
+  if (!booking) {
+    return (
+      <PageLayout>
+        <div className="py-8"><ErrorMessage message="Booking not found" /></div>
+      </PageLayout>
+    )
+  }
+
+  const canCancel = booking.status === 'confirmed' && new Date(booking.event?.event_datetime || 0).getTime() > Date.now()
 
   return (
     <PageLayout>
       <div className="mb-4">
-        <Link to="/my-bookings" className="text-sm text-blue-600 hover:underline">← Back to My Bookings</Link>
+        <Link to="/my-bookings" className="text-small text-primary-600 hover:underline">← Back to My Bookings</Link>
       </div>
-      <div className="rounded-lg bg-white p-6 shadow">
-        <h1 className="text-2xl font-semibold">Booking #{booking.id}</h1>
-        <div className="mt-4 grid gap-2 text-sm text-gray-700">
-          <p><span className="font-medium">Event:</span> {booking.event?.name || `#${booking.event_id}`}</p>
-          <p><span className="font-medium">Venue:</span> {booking.event?.venue}</p>
-          <p><span className="font-medium">Event Date:</span> {booking.event ? new Date(booking.event.event_datetime).toLocaleString() : ''}</p>
-          <p><span className="font-medium">Tickets:</span> {booking.tickets}</p>
-          <p><span className="font-medium">Ticket Price:</span> ${booking.event ? Number(booking.event.ticket_price).toFixed(2) : '-'}</p>
-          <p><span className="font-medium">Total:</span> ${Number(booking.total_price).toFixed(2)}</p>
-          <p><span className="font-medium">Booked At:</span> {new Date(booking.booked_at).toLocaleString()}</p>
-          <p><span className="font-medium">Status:</span> {booking.status}</p>
-        </div>
-        {booking.status === 'confirmed' && (
-          <div className="mt-4">
-            <Button variant="danger" onClick={handleCancel} loading={cancelling}>Cancel Booking</Button>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h1 className="text-h2 text-foreground">Booking #{booking.id}</h1>
+                <p className="mt-1 text-body text-muted">{booking.event?.name || `Event #${booking.event_id}`}</p>
+              </div>
+              <BookingStatusBadge status={booking.status} />
+            </div>
+            <div className="mt-6 grid gap-3 text-body text-muted sm:grid-cols-2">
+              <p><span className="font-medium text-foreground">Event Date:</span> {booking.event ? new Date(booking.event.event_datetime).toLocaleString() : '-'}</p>
+              <p><span className="font-medium text-foreground">Venue:</span> {booking.event?.venue || '-'}</p>
+              <p><span className="font-medium text-foreground">Tickets:</span> {booking.tickets}</p>
+              <p><span className="font-medium text-foreground">Price per ticket:</span> ${booking.event ? Number(booking.event.ticket_price).toFixed(2) : '-'}</p>
+              <p><span className="font-medium text-foreground">Total:</span> ${Number(booking.total_price).toFixed(2)}</p>
+              <p><span className="font-medium text-foreground">Booked At:</span> {new Date(booking.booked_at).toLocaleString()}</p>
+            </div>
           </div>
-        )}
+        </div>
+        <aside className="lg:sticky lg:top-24 lg:h-fit">
+          <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+            <h2 className="text-h3 text-foreground">Actions</h2>
+            {canCancel && (
+              <Button variant="danger" className="mt-4 w-full" onClick={() => setCancelOpen(true)} loading={cancelling}>
+                Cancel Booking
+              </Button>
+            )}
+            {!canCancel && (
+              <p className="mt-4 text-small text-muted">This booking cannot be cancelled.</p>
+            )}
+          </div>
+        </aside>
       </div>
+
+      <CancelBookingModal
+        open={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        onConfirm={handleCancel}
+        loading={cancelling}
+      />
     </PageLayout>
+  )
+}
+
+function EmptyStateWrapper() {
+  return (
+    <div className="py-8 text-center text-body text-muted">Please login to view booking details.</div>
   )
 }

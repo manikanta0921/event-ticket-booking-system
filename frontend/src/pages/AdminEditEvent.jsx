@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { eventService } from '../features/events/eventService'
-import Input from '../components/common/Input'
-import Button from '../components/common/Button'
-import ErrorMessage from '../components/common/ErrorMessage'
-import SuccessMessage from '../components/common/SuccessMessage'
+import Input from '../components/ui/Input'
+import Button from '../components/ui/Button'
+import ErrorMessage from '../components/ui/ErrorMessage'
+import SuccessMessage from '../components/ui/SuccessMessage'
 import PageLayout from '../components/layout/PageLayout'
-import Spinner from '../components/common/Spinner'
+import Spinner from '../components/ui/Spinner'
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre']
 
@@ -22,7 +22,7 @@ export default function AdminEditEvent() {
   useEffect(() => {
     const load = async () => {
       try {
-        const list = await eventService.list({ limit: 1000 })
+        const list = await eventService.search({})
         const found = (Array.isArray(list) ? list : []).find((e) => String(e.id) === String(id))
         if (!found) throw new Error('Event not found')
         // convert datetime to local input value

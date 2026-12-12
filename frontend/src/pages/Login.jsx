@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { authService } from '../features/auth/authService'
 import { useAuth } from '../context/AuthContext'
-import Input from '../components/common/Input'
-import Button from '../components/common/Button'
-import ErrorMessage from '../components/common/ErrorMessage'
-import PageLayout from '../components/layout/PageLayout'
+import AuthLayout from '../components/auth/AuthLayout'
+import Input from '../components/ui/Input'
+import Button from '../components/ui/Button'
+import ErrorMessage from '../components/ui/ErrorMessage'
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,33 +51,48 @@ export default function Login() {
   }
 
   return (
-    <PageLayout>
-      <div className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
-        <h1 className="mb-4 text-2xl font-semibold">Login</h1>
-        <ErrorMessage message={apiError} />
-        <form onSubmit={handleSubmit}>
-          <Input label="Email" type="email" value={form.email} onChange={handleChange('email')} error={errors.email} />
-          <div className="mb-4">
-            <label className="mb-1 block text-sm font-medium text-gray-700">Password</label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={form.password}
-                onChange={handleChange('password')}
-                className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
-              />
-              <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-2 top-2 text-xs text-gray-500">
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </div>
-            {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password}</p>}
-          </div>
-          <Button type="submit" loading={loading} className="w-full">Login</Button>
-        </form>
-        <p className="mt-4 text-sm text-gray-600">
-          No account? <Link to="/register" className="text-blue-600 hover:underline">Register</Link>
-        </p>
-      </div>
-    </PageLayout>
+    <AuthLayout
+      title="Welcome Back!"
+      subtitle="Sign in to continue your event journey."
+      footer={
+        <>
+          No account? <Link to="/register" className="font-medium text-primary-600 hover:underline">Register</Link>
+        </>
+      }
+    >
+      <ErrorMessage message={apiError} />
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          label="Email"
+          type="email"
+          value={form.email}
+          onChange={handleChange('email')}
+          error={errors.email}
+          required
+        />
+        <div className="relative">
+          <Input
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            value={form.password}
+            onChange={handleChange('password')}
+            error={errors.password}
+            required
+            className="pr-16"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((s) => !s)}
+            className="absolute right-3 top-9 text-small text-muted hover:text-foreground"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+          >
+            {showPassword ? 'Hide' : 'Show'}
+          </button>
+        </div>
+        <Button type="submit" loading={loading} className="w-full" size="lg">
+          Login
+        </Button>
+      </form>
+    </AuthLayout>
   )
 }

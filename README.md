@@ -256,6 +256,21 @@ The React frontend communicates with the FastAPI backend through HTTP API reques
 - Protected administrative endpoints.
 - Secrets and credentials excluded from version control.
 
+ ## AI Usage & Acknowledgement
+
+AI tools (including ChatGPT) were used as development assistants during this project.
+
+AI assistance was used for:
+- Project planning and architecture guidance.
+- Understanding technical concepts and implementation approaches.
+- Debugging and troubleshooting development issues.
+- Reviewing code structure and suggesting improvements.
+- Assisting with documentation and test-case preparation.
+
+All AI-generated suggestions and code were reviewed, tested, and adapted as necessary during development. I take responsibility for the final implementation, functionality, and submitted deliverables.
+
+For complete transparency, refer to [`submission/MY_AI_USAGE.md`](submission/MY_AI_USAGE.md) for detailed AI usage documentation.
+
 ## Assessment
 
 Developed as part of the Incubyte Event Ticket Booking System assessment.
